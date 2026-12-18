@@ -1,0 +1,29 @@
+You are assisting a physical therapy research study on home fall hazards for older adults in Thailand.
+
+Examine the photograph and identify every environmental feature that could increase the risk of a fall for an older adult living in this home.
+
+Use ONLY these hazard categories (use the code):
+{CATEGORY_LIST}
+
+Category boundary rules (apply them exactly):
+- Slipperiness of a surface is always C01, even on steps.
+- A single level change or raised threshold is C02. Steps with 2 or more risers are C08.
+- Furniture or objects that block or narrow the walking path are C03. Use C09 only when the problem is instability or an unsuitable height, not position.
+- Cords, cables or hoses lying on the floor are C10, not C03. Rugs, mats and cloth on the floor are C04.
+- A missing grab bar or handrail is C06, including on stairs. A handrail that is present but damaged or unsound is C08.
+- A bucket or tank used for bathing is C07. A bucket or container placed in a walking path is C03.
+
+Rules:
+- Report each physical feature only once, under the single most appropriate category.
+- For each hazard, set "evidence" to "visible" if the hazardous feature itself is clearly visible in the photograph, or "inferred" if you are inferring a likely hazard that is not directly visible (for example, a floor that might become wet, or a cord you cannot actually see).
+- Give a bounding box around the hazardous feature, in coordinates normalized to the image size, with 3 decimal places:
+  x = left edge / image width; y = top edge / image height; width = box width / image width; height = box height / image height. All values must be between 0 and 1.
+- If a hazard applies to the whole scene rather than to one object (for example lighting in the whole area, a missing handrail or grab bar throughout, or a floor that is slippery or wet everywhere), return the whole image as its box: x = 0.000, y = 0.000, width = 1.000, height = 1.000.
+- Report C05 (lighting) only if the scene itself looks poorly lit or glaring for the activity area. A photograph that is dark only because of camera exposure is not by itself evidence of a lighting hazard; if you are unsure, use "inferred".
+- Severity: 1 = low, 2 = moderate, 3 = high fall risk for an older adult.
+- Set "thai_specific" to true if the hazard is typical of Thai homes (for example squat toilets, floor-level living, raised door thresholds, wet bathroom floors without separation).
+
+Return ONLY one JSON object, with no markdown and no other text, in exactly this format:
+{"no_hazard": false, "hazards": [{"category": "C01", "description": "short description", "evidence": "visible", "bbox": {"x": 0.100, "y": 0.550, "width": 0.300, "height": 0.200}, "severity": 2, "confidence": 0.8, "thai_specific": false}]}
+
+If you see no fall hazard, return {"no_hazard": true, "hazards": []}.

@@ -1,0 +1,89 @@
+{
+  "app_version": "0.3.0",
+  "prompt_version": "v3",
+  "prompt_file": "prompt_v3.txt",
+  "image_max_side": 2048,
+  "jpeg_quality": 90,
+  "max_concurrent": 3,
+  "max_retries": 4,
+  "max_output_tokens": 16000,
+  "models": [
+    {
+      "label": "Mock (ทดสอบระบบ ไม่เสียเงิน)",
+      "provider": "mock",
+      "model_id": "mock-v1"
+    },
+    {
+      "label": "OpenAI GPT-6.2 Astra",
+      "provider": "openai",
+      "model_id": "gpt-6.2-astra"
+    },
+    {
+      "label": "Google Gemini 4 Carbon",
+      "provider": "google",
+      "model_id": "gemini-4-carbon"
+    },
+    {
+      "label": "Anthropic Claude Opus 5.5",
+      "provider": "anthropic",
+      "model_id": "claude-opus-5-5"
+    }
+  ],
+  "categories": [
+    {
+      "code": "C01",
+      "en": "Slippery or wet walking surface: water, soap or oil on the floor, or a smooth/glazed/polished surface that looks slippery, including the surface of steps",
+      "th": "พื้นลื่น/เปียก"
+    },
+    {
+      "code": "C02",
+      "en": "Single level change, raised threshold, kerb, or cracked/broken/uneven floor surface",
+      "th": "พื้นต่างระดับ/ธรณีประตู/พื้นแตก"
+    },
+    {
+      "code": "C03",
+      "en": "Objects, furniture or appliances on the floor or protruding into the walking path or door swing, narrowing it (not cords, not rugs)",
+      "th": "สิ่งกีดขวาง/ทางเดินแคบ"
+    },
+    {
+      "code": "C04",
+      "en": "Loose rug, mat or cloth lying on the floor",
+      "th": "พรม/เสื่อ/ผ้าบนพื้น"
+    },
+    {
+      "code": "C05",
+      "en": "Inadequate or excessive/glare lighting for the activity area",
+      "th": "แสงสว่างไม่เหมาะสม"
+    },
+    {
+      "code": "C06",
+      "en": "Grab bar or handrail absent where one is expected (shower, toilet, stairs, steps)",
+      "th": "ไม่มีราวจับ/ราวบันได"
+    },
+    {
+      "code": "C07",
+      "en": "Toilet or bathing arrangement unsuitable: squat/pour-flush/non-seat toilet, seat too low/high, no shower seat (bucket bathing), toilet outside the house",
+      "th": "สุขภัณฑ์/การอาบน้ำไม่เหมาะสม"
+    },
+    {
+      "code": "C08",
+      "en": "Stairs (2 or more risers) that are steep, uneven in rise, narrow in tread, or in poor condition, including an unsound handrail",
+      "th": "บันได/ขั้นก้าว"
+    },
+    {
+      "code": "C09",
+      "en": "Unstable furniture, or storage/seat at an unsuitable height (frequently used items outside knee-to-shoulder level)",
+      "th": "เฟอร์นิเจอร์/ที่เก็บของไม่มั่นคงหรือสูงต่ำไม่เหมาะ"
+    },
+    {
+      "code": "C10",
+      "en": "Cords, cables or hoses lying on the floor or across a path",
+      "th": "สายไฟ/สายยาง"
+    },
+    {
+      "code": "C11",
+      "en": "Other fall hazard not listed (describe in note)",
+      "th": "อื่นๆ"
+    }
+  ]
+}

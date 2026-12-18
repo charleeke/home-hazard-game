@@ -68,6 +68,37 @@
             100% { opacity: 0; transform: translate(-50%, -190%) scale(1); }
         }
 
+        /* ===== Expert Labeling (added; ไม่กระทบส่วนของเกม) ===== */
+        .xl-wide { width: min(1400px, 96vw); }
+        .xl-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; }
+        .xl-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; font-weight: 700; padding: .55rem 1rem; border-radius: .75rem; transition: background .15s; cursor: pointer; }
+        .xl-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .xl-btn-primary { background: #1E3A8A; color: #fff; } .xl-btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+        .xl-btn-green { background: #10B981; color: #fff; } .xl-btn-green:hover:not(:disabled) { background: #059669; }
+        .xl-btn-ghost { background: #fff; color: #334155; border: 1px solid #cbd5e1; } .xl-btn-ghost:hover:not(:disabled) { background: #f1f5f9; }
+        .xl-btn-danger { background: #fff; color: #dc2626; border: 1px solid #fecaca; } .xl-btn-danger:hover:not(:disabled) { background: #fef2f2; }
+        .xl-input { width: 100%; padding: .55rem .75rem; border: 1px solid #cbd5e1; border-radius: .6rem; background: #fff; }
+        .xl-input:focus { outline: 2px solid #1E3A8A; outline-offset: -1px; }
+        .xl-label { display: block; font-size: .8rem; font-weight: 700; color: #475569; margin-bottom: .25rem; }
+        .xl-chip { display: inline-block; font-size: .75rem; font-weight: 700; padding: .1rem .55rem; border-radius: 999px; }
+        .xl-st-not_started { background: #e2e8f0; color: #475569; }
+        .xl-st-draft { background: #fef3c7; color: #92400e; }
+        .xl-st-submitted { background: #d1fae5; color: #065f46; }
+        .xl-tab { padding: .5rem 1rem; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; }
+        .xl-tab.active { color: #1E3A8A; border-color: #1E3A8A; }
+        #xl-canvas { cursor: crosshair; touch-action: none; margin: 0; max-width: none; position: absolute; left: 0; top: 0; }
+        #xl-canvas.pan { cursor: grab; touch-action: auto; }
+        .xl-boxitem { border: 2px solid #e2e8f0; border-radius: .75rem; padding: .4rem .6rem; cursor: pointer; display: flex; align-items: center; gap: .5rem; background: #fff; }
+        .xl-boxitem.sel { border-color: #2563EB; background: #eff6ff; }
+        .xl-boxitem.bad { border-style: dashed; border-color: #94a3b8; }
+        .xl-num { min-width: 1.6rem; height: 1.6rem; border-radius: .4rem; color: #fff; font-weight: 800; font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; }
+        #xl-modal-root { position: fixed; inset: 0; z-index: 70; display: none; background: rgba(15,23,42,.65); align-items: center; justify-content: center; padding: 1rem; }
+        #xl-modal-root.open { display: flex; }
+        #xl-modal { background: #fff; border-radius: 1rem; width: 100%; max-width: 520px; max-height: 92vh; overflow: auto; padding: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,.2); }
+        #xl-toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); background: #0f172a; color: #fff; padding: .6rem 1.1rem; border-radius: .75rem; z-index: 80; display: none; font-weight: 600; max-width: 90vw; }
+        .xl-table th { text-align: left; font-size: .75rem; color: #64748b; padding: .4rem .6rem; background: #f8fafc; position: sticky; top: 0; }
+        .xl-table td { padding: .35rem .6rem; border-top: 1px solid #f1f5f9; font-size: .85rem; vertical-align: middle; }
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans text-slate-800">
@@ -121,6 +152,12 @@
                     <h3 class="text-2xl font-bold mb-2 pointer-events-none">Teacher Mode</h3>
                     <p class="text-slate-500 flex-grow pointer-events-none">จัดการข้อสอบ ปรับแก้รูปภาพ และตำแหน่งจุดเสี่ยง</p>
                     <div class="mt-4 text-primary font-bold pointer-events-none">จัดการระบบ <i class="fa-solid fa-lock"></i></div>
+                </button>
+            </div>
+
+            <div class="mt-6">
+                <button onclick="xl.enter()" class="text-sm text-slate-500 hover:text-primary border border-slate-300 hover:border-primary rounded-xl px-4 py-2 transition-colors">
+                    <i class="fa-solid fa-user-doctor"></i> สำหรับผู้เชี่ยวชาญ · Expert Labeling
                 </button>
             </div>
         </div>
@@ -281,6 +318,130 @@
             <button onclick="finishGame()" class="w-full bg-primary hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg transition-transform hover:scale-105">กลับหน้าหลัก</button>
         </div>
 
+        <!-- ===== Expert Labeling views (added) ===== -->
+        <div id="xl-login-view" class="hidden-section w-full max-w-md bg-white p-8 rounded-2xl shadow-lg fade-in">
+            <div class="text-center mb-6">
+                <div class="inline-block bg-blue-50 p-4 rounded-full mb-4"><i class="fa-solid fa-user-doctor text-4xl text-primary"></i></div>
+                <h2 class="text-2xl font-bold text-slate-800">เข้าสู่ระบบผู้เชี่ยวชาญ</h2>
+                <p class="text-sm text-slate-500 mt-1">Expert Labeling</p>
+            </div>
+            <div id="xl-login-notice" class="hidden-section mb-4 bg-amber-50 border border-amber-200 text-amber-800 text-sm p-3 rounded-xl"></div>
+            <form onsubmit="event.preventDefault(); xl.login();" autocomplete="off">
+                <label class="xl-label" for="xl-username">ชื่อผู้ใช้</label>
+                <input id="xl-username" class="xl-input mb-3" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+                <label class="xl-label" for="xl-password">รหัสผ่าน</label>
+                <input id="xl-password" class="xl-input mb-3" type="password" autocomplete="off">
+                <p id="xl-login-error" class="text-red-500 text-sm text-center mb-3 hidden-section"></p>
+                <button id="xl-login-btn" type="submit" class="xl-btn xl-btn-primary w-full py-3">เข้าสู่ระบบ</button>
+            </form>
+            <button onclick="showView('home-view')" class="w-full mt-3 text-slate-500 hover:text-slate-700 py-2">กลับหน้าหลัก</button>
+        </div>
+
+        <div id="xl-change-view" class="hidden-section w-full max-w-md bg-white p-8 rounded-2xl shadow-lg fade-in">
+            <div class="text-center mb-6">
+                <div class="inline-block bg-amber-50 p-4 rounded-full mb-4"><i class="fa-solid fa-key text-4xl text-warning"></i></div>
+                <h2 class="text-2xl font-bold text-slate-800">เปลี่ยนรหัสผ่าน</h2>
+                <p id="xl-change-hint" class="text-sm text-slate-500 mt-1"></p>
+            </div>
+            <form onsubmit="event.preventDefault(); xl.changePassword();" autocomplete="off">
+                <label class="xl-label" for="xl-cp-cur">รหัสผ่านปัจจุบัน</label>
+                <input id="xl-cp-cur" class="xl-input mb-3" type="password" autocomplete="off">
+                <label class="xl-label" for="xl-cp-new">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+                <input id="xl-cp-new" class="xl-input mb-3" type="password" autocomplete="new-password">
+                <label class="xl-label" for="xl-cp-new2">ยืนยันรหัสผ่านใหม่</label>
+                <input id="xl-cp-new2" class="xl-input mb-3" type="password" autocomplete="new-password">
+                <p id="xl-change-error" class="text-red-500 text-sm text-center mb-3 hidden-section"></p>
+                <button id="xl-change-btn" type="submit" class="xl-btn xl-btn-primary w-full py-3">บันทึกรหัสผ่านใหม่</button>
+            </form>
+            <button id="xl-change-cancel" onclick="xl.cancelChange()" class="w-full mt-3 text-slate-500 hover:text-slate-700 py-2">ยกเลิก</button>
+        </div>
+
+        <div id="xl-list-view" class="hidden-section xl-wide fade-in self-center">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-primary"><i class="fa-solid fa-tags"></i> Expert Labeling</h2>
+                    <p class="text-slate-500 text-sm"><span id="xl-list-user"></span> · ทำเครื่องหมายจุดเสี่ยงล้มในภาพ ทีละภาพ</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button class="xl-btn xl-btn-green" onclick="xl.openNext()"><i class="fa-solid fa-forward"></i> ทำภาพถัดไปที่ยังไม่ส่ง</button>
+                    <button class="xl-btn xl-btn-ghost" onclick="xl.showChange(false)"><i class="fa-solid fa-key"></i> เปลี่ยนรหัสผ่าน</button>
+                    <button class="xl-btn xl-btn-ghost" onclick="xl.logout()"><i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ</button>
+                </div>
+            </div>
+            <div class="xl-card p-4 mb-4">
+                <div class="flex justify-between text-sm font-bold text-slate-600 mb-2"><span id="xl-progress-text"></span><span id="xl-progress-pct"></span></div>
+                <div class="h-3 bg-slate-200 rounded-full overflow-hidden flex"><div id="xl-bar-sub" class="bg-secondary h-full" style="width:0"></div><div id="xl-bar-dr" class="bg-warning h-full" style="width:0"></div></div>
+                <div class="flex flex-wrap gap-2 mt-3" id="xl-filters"></div>
+            </div>
+            <div id="xl-list-msg" class="text-center text-slate-400 py-6 hidden-section"></div>
+            <div id="xl-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2"></div>
+        </div>
+
+        <div id="xl-label-view" class="hidden-section xl-wide fade-in self-center">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <button class="xl-btn xl-btn-ghost" onclick="xl.backToList()"><i class="fa-solid fa-list"></i> รายการภาพ</button>
+                    <button class="xl-btn xl-btn-ghost" onclick="xl.step(-1)" title="ภาพก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="xl-btn xl-btn-ghost" onclick="xl.step(1)" title="ภาพถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+                    <span id="xl-lbl-title" class="font-bold text-slate-700 ml-1"></span>
+                    <span id="xl-lbl-status" class="xl-chip"></span>
+                </div>
+                <div class="text-sm font-bold" id="xl-save-chip"></div>
+            </div>
+            <div id="xl-readonly-banner" class="hidden-section mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm p-3 rounded-xl"><i class="fa-solid fa-lock"></i> ภาพนี้ส่งแล้ว แก้ไขไม่ได้ — หากต้องแก้ไข ให้ติดต่อผู้ดูแลระบบเพื่อปลดล็อก</div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="lg:col-span-2">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <button id="xl-mode-draw" class="xl-btn xl-btn-primary" onclick="xl.setMode('draw')"><i class="fa-solid fa-vector-square"></i> วาดกรอบ</button>
+                        <button id="xl-mode-pan" class="xl-btn xl-btn-ghost" onclick="xl.setMode('pan')"><i class="fa-solid fa-hand"></i> เลื่อนภาพ</button>
+                        <span class="mx-1 text-slate-300">|</span>
+                        <button class="xl-btn xl-btn-ghost" onclick="xl.zoom(-0.5)" title="ซูมออก"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                        <span id="xl-zoom-text" class="text-sm font-bold w-12 text-center">100%</span>
+                        <button class="xl-btn xl-btn-ghost" onclick="xl.zoom(0.5)" title="ซูมเข้า"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        <button class="xl-btn xl-btn-ghost" onclick="xl.zoomReset()">พอดีจอ</button>
+                    </div>
+                    <div id="xl-canvas-area" class="relative border border-slate-300 rounded-xl overflow-auto bg-slate-100" style="max-height:78vh">
+                        <div id="xl-wrap" class="relative mx-auto" style="line-height:0">
+                            <img id="xl-img" alt="" draggable="false" class="select-none block" style="width:100%;height:100%">
+                            <canvas id="xl-canvas"></canvas>
+                        </div>
+                        <div id="xl-img-msg" class="absolute inset-0 flex items-center justify-center text-slate-500 bg-slate-100/90 text-center p-6"></div>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">ลากบนภาพเพื่อวาดกรอบ · คลิกป้ายหมายเลขที่มุมกรอบเพื่อเลือก · ลากกรอบที่เลือกเพื่อย้าย ลากจุดที่ขอบเพื่อปรับขนาด · กด Delete เพื่อลบกรอบที่เลือก · Ctrl+เลื่อนล้อเมาส์เพื่อซูม</p>
+                </div>
+                <div>
+                    <div class="xl-card p-3 mb-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-slate-700">กรอบที่ทำเครื่องหมาย (<span id="xl-box-count">0</span>)</h3>
+                            <button id="xl-add-whole" class="xl-btn xl-btn-ghost text-xs" onclick="xl.addWhole()" title="อันตรายที่ไม่มีตำแหน่งชัดเจน เช่น แสงสว่างไม่พอทั้งภาพ"><i class="fa-solid fa-expand"></i> ทั้งภาพ</button>
+                        </div>
+                        <div id="xl-box-list" class="flex flex-col gap-2 max-h-48 overflow-auto"></div>
+                        <div id="xl-nohazard-area" class="mt-3"></div>
+                    </div>
+                    <div id="xl-form" class="xl-card p-3 mb-3"></div>
+                    <details class="xl-card p-3 mb-3 text-sm"><summary class="font-bold text-slate-700 cursor-pointer">คำจำกัดความของหมวดอันตราย</summary><div id="xl-legend" class="mt-2 flex flex-col gap-1.5"></div></details>
+                    <div id="xl-actions" class="flex flex-col gap-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="xl-admin-view" class="hidden-section xl-wide fade-in self-center">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <h2 class="text-2xl font-bold text-primary"><i class="fa-solid fa-user-shield"></i> Expert Labeling · ผู้ดูแลระบบ</h2>
+                <div class="flex gap-2">
+                    <button class="xl-btn xl-btn-ghost" onclick="xl.showChange(false)"><i class="fa-solid fa-key"></i> เปลี่ยนรหัสผ่านของฉัน</button>
+                    <button class="xl-btn xl-btn-ghost" onclick="xl.logout()"><i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ</button>
+                </div>
+            </div>
+            <div class="flex flex-wrap border-b border-slate-200 mb-4" id="xl-admin-tabs">
+                <button class="xl-tab" data-tab="users" onclick="xl.adminTab('users')">ผู้ใช้</button>
+                <button class="xl-tab" data-tab="images" onclick="xl.adminTab('images')">ภาพ</button>
+                <button class="xl-tab" data-tab="progress" onclick="xl.adminTab('progress')">ความคืบหน้า</button>
+                <button class="xl-tab" data-tab="export" onclick="xl.adminTab('export')">ส่งออกข้อมูล</button>
+            </div>
+            <div id="xl-admin-body"></div>
+        </div>
+
     </main>
 
     <!-- Generic Message Modal -->
@@ -292,6 +453,11 @@
             <button id="msgModalConfirmBtn" onclick="confirmModal()" class="w-full bg-primary text-white font-bold py-3 rounded-xl">ตกลง</button>
         </div>
     </div>
+
+
+    <!-- Expert Labeling: modal + toast (added) -->
+    <div id="xl-modal-root"><div id="xl-modal"></div></div>
+    <div id="xl-toast"></div>
 
     <script>
         // --- Core Application State ---
@@ -331,6 +497,8 @@
 
         function showView(viewId) {
             ['home-view', 'login-view', 'teacher-view', 'student-view', 'summary-view'].forEach(id => document.getElementById(id).classList.add('hidden-section'));
+            (window.XL_VIEW_IDS || []).forEach(id => document.getElementById(id).classList.add('hidden-section')); // Expert Labeling views
+            if (window.xlOnLeave) window.xlOnLeave(viewId);
             document.getElementById(viewId).classList.remove('hidden-section');
             document.getElementById('logoutBtn').classList.toggle('hidden-section', viewId !== 'teacher-view');
         }
@@ -934,6 +1102,707 @@
             if (typeof cb === 'function') cb();
         }
         function hideModal(id) { document.getElementById(id).classList.add('hidden-section'); }
+    </script>
+
+    <!-- ===== Expert Labeling module (added) ===== -->
+    <script>
+(function () {
+'use strict';
+// =====================================================================
+// Expert Labeling module (added). ใช้ GOOGLE_API_URL / fetchFromGoogle / showView ของหน้าเดิม
+// ไม่มีรหัสผ่านใด ๆ ในไฟล์นี้ — ตรวจที่ Apps Script (ExpertLabel.gs) เท่านั้น
+// เซิร์ฟเวอร์ไม่ส่ง room_type / view_group / house_id / กรอบของผู้อื่น มาที่หน้านี้
+// =====================================================================
+const $ = (id) => document.getElementById(id);
+const VIEWS = ['xl-login-view', 'xl-change-view', 'xl-list-view', 'xl-label-view', 'xl-admin-view'];
+window.XL_VIEW_IDS = VIEWS;
+const SS_SESSION = 'xl_session', SS_UNSAVED = 'xl_unsaved';
+const SEV_COLOR = { 1: '#F59E0B', 2: '#F97316', 3: '#EF4444' };
+const SEV_TH = { 1: 'ต่ำ', 2: 'กลาง', 3: 'สูง' };
+const STATUS_TH = { not_started: 'ยังไม่ทำ', draft: 'ร่าง', submitted: 'ส่งแล้ว' };
+const MIN_PX = 12;
+
+let S = null;                       // session
+const st = { images: [], progress: null, filter: 'all', resume: null };
+let cur = null;                     // สถานะหน้า label
+let adm = { tab: 'users', users: [], images: [], progress: null };
+let seqOpen = 0;
+
+const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function toast(msg, ms) {
+  const t = $('xl-toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = 'none'; }, ms || 2600);
+}
+function setErr(id, msg) { const el = $(id); if (!msg) { el.classList.add('hidden-section'); el.textContent = ''; } else { el.textContent = msg; el.classList.remove('hidden-section'); } }
+
+// ---------- modal ----------
+// ย้าย focus ไปช่องแรกเฉพาะเมื่อผู้ใช้ยังไม่ได้เลือกช่องอื่นเอง (กัน focus กระโดดกลางการพิมพ์)
+function softFocus(el, ms) { setTimeout(() => { const a = document.activeElement; if (!a || a === document.body || a === el) el.focus(); }, ms); }
+let modalCloser = null;
+function modal(html, opts) {
+  opts = opts || {};
+  $('xl-modal').innerHTML = html;
+  $('xl-modal').style.maxWidth = opts.wide ? '820px' : '520px';
+  $('xl-modal-root').classList.add('open');
+  modalCloser = opts.onClose || null;
+  const first = $('xl-modal').querySelector('[data-autofocus]'); if (first) softFocus(first, 30);
+}
+function closeModal() { $('xl-modal-root').classList.remove('open'); $('xl-modal').innerHTML = ''; const c = modalCloser; modalCloser = null; if (c) c(); }
+function dialog(o) { // { title, body, buttons:[{label, cls, value}] } -> Promise<value>
+  return new Promise((resolve) => {
+    const btns = (o.buttons || [{ label: 'ตกลง', cls: 'xl-btn-primary', value: true }]).map((b, i) => `<button class="xl-btn ${b.cls || 'xl-btn-ghost'}" data-i="${i}">${esc(b.label)}</button>`).join('');
+    modal(`<h3 class="text-xl font-bold mb-2">${esc(o.title || '')}</h3><div class="text-slate-600 mb-5 leading-relaxed">${o.body || ''}</div><div class="flex flex-wrap justify-end gap-2">${btns}</div>`, { onClose: () => resolve(undefined) });
+    $('xl-modal').querySelectorAll('button[data-i]').forEach((b) => b.addEventListener('click', () => { const v = o.buttons ? o.buttons[+b.dataset.i].value : true; modalCloser = null; closeModal(); resolve(v); }));
+  });
+}
+
+// ---------- session / api ----------
+class XlError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+function saveSession() { try { sessionStorage.setItem(SS_SESSION, JSON.stringify(S)); } catch (e) {} }
+function loadSession() { try { const r = sessionStorage.getItem(SS_SESSION); S = r ? JSON.parse(r) : null; } catch (e) { S = null; } if (S && S.expires && Date.now() > S.expires) S = null; }
+function clearSession() { S = null; try { sessionStorage.removeItem(SS_SESSION); } catch (e) {} }
+
+async function api(action, params, opts) {
+  opts = opts || {};
+  const body = Object.assign({ action }, params || {});
+  if (S && S.token && !opts.noToken) body.token = S.token;
+  let res = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    res = await fetchFromGoogle({ method: 'POST', body });
+    if (res && res.code === 'BUSY' && attempt === 0) { await sleep(2000); continue; }
+    break;
+  }
+  if (!res || res.ok !== true) {
+    const code = (res && res.code) || 'ERROR';
+    if (code === 'AUTH' && !opts.noToken) authExpired();
+    if (code === 'MUST_CHANGE') showChange(true);
+    throw new XlError(code, (res && res.error) || 'เกิดข้อผิดพลาด กรุณาลองใหม่');
+  }
+  return res;
+}
+
+function authExpired() {
+  if (cur && !cur.readonly) { backup(cur); st.resume = cur.image_id; }
+  clearSession(); cur = null;
+  showLogin('เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง — งานที่ยังไม่ได้บันทึกจะถูกกู้คืนให้อัตโนมัติ');
+}
+
+// ---------- login / change password / logout ----------
+function showLogin(notice) {
+  showView('xl-login-view');
+  const n = $('xl-login-notice'); if (notice) { n.textContent = notice; n.classList.remove('hidden-section'); } else n.classList.add('hidden-section');
+  setErr('xl-login-error', ''); $('xl-password').value = '';
+  softFocus($('xl-username'), 50);
+}
+function open_() { loadSession(); if (S) enter(); else showLogin(''); }
+async function login() {
+  const u = $('xl-username').value.trim(), p = $('xl-password').value;
+  if (!u || !p) { setErr('xl-login-error', 'กรอกชื่อผู้ใช้และรหัสผ่าน'); return; }
+  const btn = $('xl-login-btn'); btn.disabled = true; setErr('xl-login-error', '');
+  try {
+    const r = await api('expert_login', { username: u, password: p }, { noToken: true });
+    S = { token: r.token, user: r.user, categories: r.categories, severities: r.severities, limits: r.limits, mustChange: !!r.must_change, expires: Date.now() + (r.ttl_sec || 7200) * 1000 };
+    saveSession(); $('xl-password').value = '';
+    if (S.mustChange) showChange(true); else enter();
+  } catch (e) { setErr('xl-login-error', e.message); $('xl-password').value = ''; }
+  finally { btn.disabled = false; }
+}
+function enter() {
+  if (!S) return showLogin('');
+  if (S.mustChange) return showChange(true);
+  if (S.user.role === 'admin') return showAdmin();
+  if (st.resume) { const id = st.resume; st.resume = null; showList().then(() => openImage(id)); return; }
+  showList();
+}
+function showChange(force) {
+  if (!S) return showLogin('');
+  showView('xl-change-view');
+  $('xl-change-hint').textContent = force ? 'ผู้ดูแลกำหนดให้เปลี่ยนรหัสผ่านก่อนเริ่มใช้งาน' : 'ตั้งรหัสผ่านใหม่สำหรับบัญชีของคุณ';
+  $('xl-change-cancel').classList.toggle('hidden-section', !!force);
+  ['xl-cp-cur', 'xl-cp-new', 'xl-cp-new2'].forEach((i) => { $(i).value = ''; }); setErr('xl-change-error', '');
+  softFocus($('xl-cp-cur'), 50);
+}
+function cancelChange() { enter(); }
+async function changePassword() {
+  const cur_ = $('xl-cp-cur').value, n1 = $('xl-cp-new').value, n2 = $('xl-cp-new2').value;
+  const minLen = (S && S.limits && S.limits.password_min) || 4;
+  if (!cur_) return setErr('xl-change-error', 'กรอกรหัสผ่านปัจจุบัน');
+  if (n1.length < minLen) return setErr('xl-change-error', 'รหัสผ่านใหม่ต้องยาวอย่างน้อย ' + minLen + ' ตัวอักษร');
+  if (n1 !== n2) return setErr('xl-change-error', 'รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน');
+  const btn = $('xl-change-btn'); btn.disabled = true; setErr('xl-change-error', '');
+  try {
+    const r = await api('expert_change_password', { current_password: cur_, new_password: n1 });
+    S.token = r.token; S.mustChange = false; S.expires = Date.now() + (r.ttl_sec || 7200) * 1000; saveSession();
+    ['xl-cp-cur', 'xl-cp-new', 'xl-cp-new2'].forEach((i) => { $(i).value = ''; });
+    toast(r.weak ? 'เปลี่ยนรหัสแล้ว (รหัสผ่านค่อนข้างเดาง่าย ควรเปลี่ยนเป็นรหัสที่ยาวขึ้น)' : 'เปลี่ยนรหัสผ่านแล้ว', 3500);
+    enter();
+  } catch (e) { if (e.code !== 'AUTH') setErr('xl-change-error', e.message); }
+  finally { btn.disabled = false; }
+}
+async function logout() {
+  if (cur && !cur.readonly && cur.dirty) { await flush(); }
+  const tok = S && S.token;
+  clearSession(); cur = null; st.resume = null; try { sessionStorage.removeItem(SS_UNSAVED); } catch (e) {}
+  if (tok) { try { fetchFromGoogle({ method: 'POST', body: { action: 'expert_logout', token: tok } }).catch(() => {}); } catch (e) {} }
+  showView('home-view');
+}
+
+// ---------- รายการภาพ (ผู้เชี่ยวชาญ) ----------
+async function showList() {
+  showView('xl-list-view');
+  $('xl-list-user').textContent = S.user.label;
+  $('xl-list-msg').textContent = 'กำลังโหลดรายการภาพ…'; $('xl-list-msg').classList.remove('hidden-section'); $('xl-grid').innerHTML = '';
+  try {
+    const r = await api('expert_list_images');
+    st.images = r.images; st.progress = r.progress; renderList();
+  } catch (e) { if (e.code !== 'AUTH') { $('xl-list-msg').textContent = e.message; } }
+}
+function renderList() {
+  const p = st.progress, total = p.total || 0;
+  $('xl-progress-text').textContent = `ส่งแล้ว ${p.submitted} / ${total} ภาพ · ร่าง ${p.draft} · ยังไม่ทำ ${p.not_started}`;
+  $('xl-progress-pct').textContent = total ? Math.round(p.submitted * 100 / total) + '%' : '0%';
+  $('xl-bar-sub').style.width = total ? (p.submitted * 100 / total) + '%' : '0';
+  $('xl-bar-dr').style.width = total ? (p.draft * 100 / total) + '%' : '0';
+  const f = [['all', 'ทั้งหมด'], ['not_started', 'ยังไม่ทำ'], ['draft', 'ร่าง'], ['submitted', 'ส่งแล้ว']];
+  $('xl-filters').innerHTML = f.map(([k, t]) => `<button class="xl-btn ${st.filter === k ? 'xl-btn-primary' : 'xl-btn-ghost'} text-sm" onclick="xl.setFilter('${k}')">${t}</button>`).join('');
+  const list = st.images.filter((i) => st.filter === 'all' || i.status === st.filter);
+  const msg = $('xl-list-msg');
+  if (!st.images.length) { msg.textContent = 'ยังไม่มีภาพในระบบ — ติดต่อผู้ดูแลระบบ'; msg.classList.remove('hidden-section'); } else if (!list.length) { msg.textContent = 'ไม่มีภาพในหมวดนี้'; msg.classList.remove('hidden-section'); } else msg.classList.add('hidden-section');
+  $('xl-grid').innerHTML = list.map((i) => `<button class="xl-card p-2 text-left hover:border-primary transition-colors" onclick="xl.open('${esc(i.image_id)}')">
+      <div class="flex items-center justify-between"><span class="font-bold text-lg text-slate-700">${i.seq}</span><span class="xl-chip xl-st-${i.status}">${STATUS_TH[i.status] || i.status}</span></div>
+      <div class="text-xs text-slate-400 truncate">${esc(i.image_id)}</div>
+      <div class="text-xs text-slate-500">${i.no_hazard ? 'ไม่พบจุดเสี่ยง' : (i.label_count ? i.label_count + ' กรอบ' : '—')}</div></button>`).join('');
+}
+function setFilter(k) { st.filter = k; renderList(); }
+function nextUnsubmitted(afterId) {
+  const imgs = st.images; if (!imgs.length) return null;
+  let start = 0; if (afterId) { const ix = imgs.findIndex((i) => i.image_id === afterId); start = ix + 1; }
+  for (let k = 0; k < imgs.length; k++) { const i = imgs[(start + k) % imgs.length]; if (i.status !== 'submitted' && i.image_id !== afterId) return i.image_id; }
+  return null;
+}
+async function openNext() {
+  const id = nextUnsubmitted(null);
+  if (!id) { toast('ส่งครบทุกภาพแล้ว 🎉'); return; }
+  openImage(id);
+}
+
+// ---------- หน้า label ----------
+const uid = () => 'lbl_' + Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => (b % 36).toString(36)).join('');
+const catOf = (code) => (S.categories || []).find((c) => c.code === code);
+const catName = (code) => { const c = catOf(code); return c ? c.th : ''; };
+function isComplete(b) {
+  if (!catOf(b.category)) return false;
+  if (b.severity !== 1 && b.severity !== 2 && b.severity !== 3) return false;
+  if (b.category === 'C11' && !b.note.trim()) return false;
+  return true;
+}
+const toWire = (b) => ({ label_id: b.id, x: b.x, y: b.y, width: b.w, height: b.h, category: b.category, severity: b.severity, thai_specific: !!b.thai, not_determinable: !!b.nd, note: b.note.trim(), whole_image: !!b.whole, evidence: b.inferred ? 'inferred' : 'visible' });
+const fromWire = (l) => ({ id: l.label_id, x: l.x, y: l.y, w: l.width, h: l.height, category: l.category, severity: l.severity, thai: !!l.thai_specific, nd: !!l.not_determinable, note: l.note || '', whole: !!l.whole_image, inferred: l.evidence === 'inferred' });
+
+function backup(c) {
+  try { sessionStorage.setItem(SS_UNSAVED, JSON.stringify({ slot: S ? S.user.id : (c.slot || ''), image_id: c.image_id, boxes: c.boxes, noHazard: c.noHazard, sentSec: c.sentSec, activeMs: c.activeMs })); } catch (e) {}
+}
+function readBackup() { try { const r = sessionStorage.getItem(SS_UNSAVED); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+function clearBackup() { try { sessionStorage.removeItem(SS_UNSAVED); } catch (e) {} }
+
+async function openImage(id) {
+  if (cur) await flush();
+  const my = ++seqOpen;
+  showView('xl-label-view');
+  cur = { image_id: id, loading: true, boxes: [], sel: null, zoom: 1, mode: 'draw', activeMs: 0, sentSec: 0, dirty: false, readonly: false, noHazard: false, drag: null, q: Promise.resolve(), saveState: '', slot: S.user.id };
+  const row = st.images.find((i) => i.image_id === id);
+  $('xl-lbl-title').textContent = row ? `ภาพที่ ${row.seq} / ${st.images.length}` : 'ภาพ';
+  setStatusChip(row ? row.status : 'not_started');
+  $('xl-img-msg').textContent = 'กำลังโหลดภาพ…'; $('xl-img-msg').classList.remove('hidden-section');
+  $('xl-img').removeAttribute('src'); $('xl-readonly-banner').classList.add('hidden-section');
+  renderAll();
+  let r;
+  try { r = await api('expert_get_image', { image_id: id }); }
+  catch (e) { if (my !== seqOpen) return; if (e.code !== 'AUTH') { $('xl-img-msg').innerHTML = esc(e.message) + '<br><button class="xl-btn xl-btn-ghost mt-3" onclick="xl.backToList()">กลับรายการภาพ</button>'; } return; }
+  if (my !== seqOpen) return;
+  cur.loading = false; cur.readonly = r.status === 'submitted'; cur.noHazard = !!r.no_hazard; cur.boxes = r.labels.map(fromWire);
+  const bk = readBackup();
+  if (bk && S && bk.slot === S.user.id && bk.image_id === id && !cur.readonly) {
+    cur.boxes = bk.boxes; cur.noHazard = bk.noHazard; cur.sentSec = bk.sentSec || 0; cur.activeMs = bk.activeMs || 0; cur.dirty = true; clearBackup(); toast('กู้คืนงานที่ยังไม่ได้บันทึกแล้ว', 3500); scheduleSave();
+  } else if (bk && bk.image_id !== id) clearBackup();
+  $('xl-readonly-banner').classList.toggle('hidden-section', !cur.readonly);
+  setStatusChip(r.status);
+  loadImg(r.image_url);
+  renderAll();
+}
+function loadImg(url) {
+  const img = $('xl-img'), msg = $('xl-img-msg');
+  const primary = toDirectImageUrl(url); let triedAlt = false;
+  img.onload = () => { cur.nat = { w: img.naturalWidth, h: img.naturalHeight }; msg.classList.add('hidden-section'); layout(); };
+  img.onerror = () => {
+    if (!triedAlt && primary !== url) { triedAlt = true; img.src = url; return; }
+    msg.innerHTML = 'โหลดภาพไม่สำเร็จ<br><button class="xl-btn xl-btn-ghost mt-3" id="xl-retry-img">ลองใหม่</button>'; msg.classList.remove('hidden-section');
+    $('xl-retry-img').onclick = () => loadImg(url);
+  };
+  img.src = primary;
+}
+function setStatusChip(s) { const c = $('xl-lbl-status'); c.className = 'xl-chip xl-st-' + s; c.textContent = STATUS_TH[s] || s; }
+function setSaveChip(kind, text) {
+  const el = $('xl-save-chip'); const m = { ok: 'text-emerald-600', work: 'text-slate-500', err: 'text-red-600', warn: 'text-amber-600' };
+  el.className = 'text-sm font-bold ' + (m[kind] || ''); el.textContent = text || '';
+}
+
+// ----- layout / zoom -----
+function layout() {
+  if (!cur || !cur.nat) return;
+  const a = $('xl-canvas-area'), ar = cur.nat.w / cur.nat.h;
+  const fitW = Math.max(200, Math.min(a.clientWidth - 2, Math.max(320, window.innerHeight * 0.72) * ar));
+  cur.fitW = fitW; cur.dispW = fitW * cur.zoom; cur.dispH = cur.dispW / ar;
+  const w = $('xl-wrap'); w.style.width = cur.dispW + 'px'; w.style.height = cur.dispH + 'px';
+  const c = $('xl-canvas'), dpr = window.devicePixelRatio || 1;
+  c.style.width = cur.dispW + 'px'; c.style.height = cur.dispH + 'px'; c.width = Math.round(cur.dispW * dpr); c.height = Math.round(cur.dispH * dpr);
+  $('xl-zoom-text').textContent = Math.round(cur.zoom * 100) + '%';
+  draw();
+}
+function zoom(d) {
+  if (!cur || !cur.nat) return; const a = $('xl-canvas-area');
+  const rx = (a.scrollLeft + a.clientWidth / 2) / cur.dispW, ry = (a.scrollTop + a.clientHeight / 2) / cur.dispH;
+  cur.zoom = clamp(Math.round((cur.zoom + d) * 100) / 100, 1, 5); layout();
+  a.scrollLeft = rx * cur.dispW - a.clientWidth / 2; a.scrollTop = ry * cur.dispH - a.clientHeight / 2;
+}
+function zoomReset() { if (!cur) return; cur.zoom = 1; layout(); const a = $('xl-canvas-area'); a.scrollLeft = 0; a.scrollTop = 0; }
+function setMode(m) {
+  if (!cur) return; cur.mode = m; $('xl-canvas').classList.toggle('pan', m === 'pan');
+  $('xl-mode-draw').className = 'xl-btn ' + (m === 'draw' ? 'xl-btn-primary' : 'xl-btn-ghost'); $('xl-mode-pan').className = 'xl-btn ' + (m === 'pan' ? 'xl-btn-primary' : 'xl-btn-ghost');
+}
+
+// ----- วาด -----
+const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+const HCUR = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize' };
+function handlePos(b, h) { const x = b.x * cur.dispW, y = b.y * cur.dispH, w = b.w * cur.dispW, hh = b.h * cur.dispH; return { x: h.includes('w') ? x : (h.includes('e') ? x + w : x + w / 2), y: h.includes('n') ? y : (h.includes('s') ? y + hh : y + hh / 2) }; }
+function draw() {
+  if (!cur || !cur.dispW) return;
+  const c = $('xl-canvas'), ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cur.dispW, cur.dispH);
+  cur.boxes.forEach((b, i) => {
+    const ok = isComplete(b), sel = b.id === cur.sel, col = ok ? SEV_COLOR[b.severity] : '#64748B';
+    let x = b.x * cur.dispW, y = b.y * cur.dispH, w = b.w * cur.dispW, h = b.h * cur.dispH;
+    if (b.whole) { x = 3; y = 3; w = cur.dispW - 6; h = cur.dispH - 6; }
+    ctx.lineWidth = sel ? 3 : 2; ctx.strokeStyle = sel ? '#2563EB' : col; ctx.setLineDash(ok && !b.whole ? [] : [7, 5]);
+    ctx.fillStyle = (sel ? '#2563EB' : col) + '1F'; ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]);
+    const label = (b.whole ? 'ทั้งภาพ ' : '') + (i + 1); ctx.font = 'bold 13px Anuphan, sans-serif';
+    const bw = Math.max(24, ctx.measureText(label).width + 12);
+    ctx.fillStyle = sel ? '#2563EB' : col; ctx.fillRect(x, y, bw, 20); ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(label, x + 6, y + 10.5);
+    b._badge = { x, y, w: bw, h: 20 };
+    if (sel && !b.whole && !cur.readonly) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 2; HANDLES.forEach((hn) => { const p = handlePos(b, hn); ctx.fillRect(p.x - 5, p.y - 5, 10, 10); ctx.strokeRect(p.x - 5, p.y - 5, 10, 10); }); }
+  });
+  const d = cur.drag;
+  if (d && d.type === 'draw' && d.tmp) { ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.strokeStyle = '#2563EB'; ctx.strokeRect(d.tmp.x * cur.dispW, d.tmp.y * cur.dispH, d.tmp.w * cur.dispW, d.tmp.h * cur.dispH); ctx.setLineDash([]); }
+}
+function ptr(e) { const r = $('xl-canvas').getBoundingClientRect(); return { x: clamp((e.clientX - r.left) / r.width, 0, 1), y: clamp((e.clientY - r.top) / r.height, 0, 1), px: e.clientX - r.left, py: e.clientY - r.top }; }
+function hitHandle(b, p) { for (const h of HANDLES) { const q = handlePos(b, h); if (Math.abs(p.px - q.x) <= 9 && Math.abs(p.py - q.y) <= 9) return h; } return null; }
+function hitBadge(p) { for (let i = cur.boxes.length - 1; i >= 0; i--) { const g = cur.boxes[i]._badge; if (g && p.px >= g.x && p.px <= g.x + g.w && p.py >= g.y && p.py <= g.y + g.h) return cur.boxes[i]; } return null; }
+function inBox(b, p) { return !b.whole && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; }
+function selBox() { return cur ? cur.boxes.find((b) => b.id === cur.sel) : null; }
+function onDown(e) {
+  if (!cur || cur.loading || !cur.dispW) return; if (e.button !== undefined && e.button !== 0) return;
+  touch();
+  if (cur.mode === 'pan') { if (e.pointerType === 'mouse') { const a = $('xl-canvas-area'); cur.drag = { type: 'pan', sx: e.clientX, sy: e.clientY, sl: a.scrollLeft, st: a.scrollTop }; $('xl-canvas').setPointerCapture(e.pointerId); } return; }
+  const p = ptr(e), s = selBox(), badge = hitBadge(p);
+  if (badge) { selectBox(badge.id); return; }
+  if (cur.readonly) { return; }
+  if (s && !s.whole) {
+    const h = hitHandle(s, p);
+    if (h) { cur.drag = { type: 'resize', h, o: { x: s.x, y: s.y, w: s.w, h: s.h }, id: s.id }; $('xl-canvas').setPointerCapture(e.pointerId); return; }
+    if (inBox(s, p)) { cur.drag = { type: 'move', sx: p.x, sy: p.y, o: { x: s.x, y: s.y }, id: s.id, moved: false }; $('xl-canvas').setPointerCapture(e.pointerId); return; }
+  }
+  cur.drag = { type: 'draw', x0: p.x, y0: p.y, tmp: null, px0: p.px, py0: p.py }; $('xl-canvas').setPointerCapture(e.pointerId);
+}
+function onMove(e) {
+  if (!cur || !cur.dispW) return; const d = cur.drag;
+  if (!d) { hoverCursor(e); return; }
+  touch();
+  if (d.type === 'pan') { const a = $('xl-canvas-area'); a.scrollLeft = d.sl - (e.clientX - d.sx); a.scrollTop = d.st - (e.clientY - d.sy); return; }
+  const p = ptr(e);
+  if (d.type === 'draw') { d.tmp = { x: Math.min(d.x0, p.x), y: Math.min(d.y0, p.y), w: Math.abs(p.x - d.x0), h: Math.abs(p.y - d.y0) }; }
+  else {
+    const b = cur.boxes.find((q) => q.id === d.id); if (!b) return;
+    if (d.type === 'move') { b.x = clamp(d.o.x + (p.x - d.sx), 0, 1 - b.w); b.y = clamp(d.o.y + (p.y - d.sy), 0, 1 - b.h); d.moved = true; }
+    else {
+      const mx = MIN_PX / cur.dispW, my = MIN_PX / cur.dispH; let l = d.o.x, r = d.o.x + d.o.w, t = d.o.y, bt = d.o.y + d.o.h;
+      if (d.h.includes('w')) l = Math.min(p.x, r - mx); if (d.h.includes('e')) r = Math.max(p.x, l + mx);
+      if (d.h.includes('n')) t = Math.min(p.y, bt - my); if (d.h.includes('s')) bt = Math.max(p.y, t + my);
+      b.x = clamp(l, 0, 1); b.y = clamp(t, 0, 1); b.w = clamp(r, 0, 1) - b.x; b.h = clamp(bt, 0, 1) - b.y;
+    }
+  }
+  draw();
+}
+function onUp(e) {
+  if (!cur) return; const d = cur.drag; cur.drag = null; if (!d) return;
+  try { $('xl-canvas').releasePointerCapture(e.pointerId); } catch (x) {}
+  if (d.type === 'draw') {
+    const t = d.tmp;
+    if (!t || t.w * cur.dispW < MIN_PX || t.h * cur.dispH < MIN_PX) { if (!t || (t.w * cur.dispW < 4 && t.h * cur.dispH < 4)) { cur.sel = null; renderAll(); } else draw(); return; }
+    const b = { id: uid(), x: t.x, y: t.y, w: t.w, h: t.h, category: '', severity: 0, thai: false, nd: false, note: '', whole: false, inferred: false };
+    if (cur.boxes.length >= ((S.limits && S.limits.max_labels) || 60)) { toast('จำนวนกรอบเต็มแล้ว'); draw(); return; }
+    cur.boxes.push(b); cur.sel = b.id; cur.noHazard = false; markDirty(); renderAll();
+  } else if (d.type === 'move' || d.type === 'resize') { markDirty(); renderBoxList(); draw(); }
+}
+function hoverCursor(e) {
+  const c = $('xl-canvas'); if (cur.mode === 'pan') return;
+  const p = ptr(e), s = selBox(); let cs = 'crosshair';
+  if (s && !s.whole && !cur.readonly) { const h = hitHandle(s, p); if (h) cs = HCUR[h]; else if (inBox(s, p)) cs = 'move'; }
+  if (hitBadge(p)) cs = 'pointer'; c.style.cursor = cs;
+}
+function selectBox(id) { cur.sel = id; renderAll(); }
+function addWhole() {
+  if (!cur || cur.readonly || cur.loading) return;
+  if (cur.boxes.length >= ((S.limits && S.limits.max_labels) || 60)) return toast('จำนวนกรอบเต็มแล้ว');
+  const b = { id: uid(), x: 0, y: 0, w: 1, h: 1, category: '', severity: 0, thai: false, nd: false, note: '', whole: true, inferred: false };
+  cur.boxes.push(b); cur.sel = b.id; cur.noHazard = false; markDirty(); renderAll();
+}
+function delBox(id) {
+  if (!cur || cur.readonly) return;
+  if (!confirm('ลบกรอบนี้?')) return;
+  cur.boxes = cur.boxes.filter((b) => b.id !== id); if (cur.sel === id) cur.sel = null; markDirty(); renderAll();
+}
+function setNoHazard(v) { if (!cur || cur.readonly) return; if (v && cur.boxes.length) return; cur.noHazard = !!v; markDirty(); renderAll(); }
+
+// ----- panel -----
+function renderAll() { renderBoxList(); renderForm(); renderActions(); draw(); }
+function renderBoxList() {
+  if (!cur) return;
+  $('xl-box-count').textContent = cur.boxes.length; $('xl-add-whole').classList.toggle('hidden-section', !!cur.readonly);
+  const l = $('xl-box-list');
+  l.innerHTML = cur.boxes.length ? cur.boxes.map((b, i) => {
+    const ok = isComplete(b), col = ok ? SEV_COLOR[b.severity] : '#64748B';
+    const title = b.category ? esc(catName(b.category)) : 'ยังไม่ระบุหมวด';
+    const sub = ok ? 'ความรุนแรง' + SEV_TH[b.severity] + (b.whole ? ' · ทั้งภาพ' : '') + (b.inferred ? ' · อนุมาน' : '') : '<span class="text-amber-600">ยังกรอกไม่ครบ — จะยังไม่ถูกบันทึก</span>';
+    return `<div class="xl-boxitem ${b.id === cur.sel ? 'sel' : ''} ${ok ? '' : 'bad'}" onclick="xl.select('${b.id}')"><span class="xl-num" style="background:${col}">${i + 1}</span><div class="flex-grow min-w-0"><div class="text-sm font-bold truncate">${title}</div><div class="text-xs text-slate-500 truncate">${sub}</div></div>${cur.readonly ? '' : `<button class="text-red-500 px-1" title="ลบ" onclick="event.stopPropagation(); xl.del('${b.id}')"><i class="fa-solid fa-trash"></i></button>`}</div>`;
+  }).join('') : '<div class="text-sm text-slate-400 text-center py-3">ยังไม่มีกรอบ — ลากบนภาพเพื่อเริ่ม</div>';
+  const nh = $('xl-nohazard-area');
+  if (cur.readonly) nh.innerHTML = cur.noHazard ? '<div class="text-sm text-emerald-700 bg-emerald-50 rounded-lg p-2 text-center">ระบุว่า "ไม่พบจุดเสี่ยง"</div>' : '';
+  else if (cur.noHazard) nh.innerHTML = '<div class="text-sm text-emerald-700 bg-emerald-50 rounded-lg p-2 text-center mb-2">ระบุว่า "ไม่พบจุดเสี่ยงในภาพนี้"</div><button class="xl-btn xl-btn-ghost w-full text-sm" onclick="xl.noHazard(false)">ยกเลิก</button>';
+  else if (!cur.boxes.length) nh.innerHTML = '<button class="xl-btn xl-btn-ghost w-full" onclick="xl.noHazard(true)"><i class="fa-solid fa-circle-check text-emerald-500"></i> ไม่พบจุดเสี่ยงในภาพนี้</button>';
+  else nh.innerHTML = '';
+}
+function renderForm() {
+  const f = $('xl-form'), b = cur && selBox();
+  if (!b) { f.innerHTML = '<div class="text-sm text-slate-400 text-center py-4">เลือกกรอบ (หรือวาดกรอบใหม่) เพื่อกรอกรายละเอียด</div>'; return; }
+  const dis = cur.readonly ? 'disabled' : '', c = catOf(b.category);
+  const opts = '<option value="" disabled ' + (b.category ? '' : 'selected') + '>— เลือกหมวด —</option>' + S.categories.map((k) => `<option value="${k.code}" ${k.code === b.category ? 'selected' : ''}>${k.code} · ${esc(k.th)}</option>`).join('');
+  const sev = S.severities.map((s) => `<label class="flex-1 text-center cursor-pointer"><input type="radio" name="xl-sev" value="${s.value}" ${b.severity === s.value ? 'checked' : ''} ${dis} onchange="xl.f('severity',${s.value})" class="mr-1">${esc(s.th)}</label>`).join('');
+  const idx = cur.boxes.indexOf(b) + 1;
+  f.innerHTML = `<h3 class="font-bold text-slate-700 mb-2">กรอบที่ ${idx}${b.whole ? ' (ทั้งภาพ)' : ''}</h3>
+    <label class="xl-label">หมวดอันตราย <span class="text-red-500">*</span></label>
+    <select class="xl-input mb-1" ${dis} onchange="xl.f('category', this.value)">${opts}</select>
+    ${c && c.show_def ? `<div class="text-xs bg-blue-50 border border-blue-200 text-blue-900 rounded-lg p-2 mb-2"><b>${c.code}</b> ${esc(c.th)} — ${esc(c.def)}${c.rule ? `<div class="mt-1 text-blue-800">กฎตัดสิน: ${esc(c.rule)}</div>` : ''}</div>` : '<div class="mb-2"></div>'}
+    <label class="xl-label">ระดับความรุนแรง <span class="text-red-500">*</span></label>
+    <div class="flex gap-1 mb-3 border border-slate-300 rounded-lg p-2">${sev}</div>
+    <div class="flex flex-col gap-1.5 mb-3 text-sm">
+      <label class="flex items-center gap-2"><input type="checkbox" ${b.inferred ? 'checked' : ''} ${dis} onchange="xl.f('inferred', this.checked)"> อนุมาน (ไม่เห็นตรงๆ ในภาพ)</label>
+      <label class="flex items-center gap-2"><input type="checkbox" ${b.thai ? 'checked' : ''} ${dis} onchange="xl.f('thai', this.checked)"> เป็นความเสี่ยงเฉพาะบริบทบ้านไทย</label>
+      <label class="flex items-center gap-2"><input type="checkbox" ${b.nd ? 'checked' : ''} ${dis} onchange="xl.f('nd', this.checked)"> ตัดสินจากภาพนี้ไม่ได้ชัดเจน</label>
+    </div>
+    <label class="xl-label">หมายเหตุ ${b.category === 'C11' ? '<span class="text-red-500">* (จำเป็นสำหรับหมวด "อื่นๆ")</span>' : '(ถ้ามี)'}</label>
+    <textarea class="xl-input" rows="2" maxlength="${(S.limits && S.limits.max_note) || 500}" ${dis} oninput="xl.f('note', this.value)">${esc(b.note)}</textarea>`;
+}
+function renderActions() {
+  const a = $('xl-actions');
+  if (!cur || cur.readonly) { a.innerHTML = ''; return; }
+  a.innerHTML = `<button class="xl-btn xl-btn-ghost" onclick="xl.saveNow()"><i class="fa-solid fa-floppy-disk"></i> บันทึกร่างตอนนี้</button>
+    <button class="xl-btn xl-btn-green py-3" onclick="xl.submit()"><i class="fa-solid fa-paper-plane"></i> ส่งภาพนี้ (แก้ไขไม่ได้หลังส่ง)</button>`;
+  const lg = $('xl-legend'); if (!lg.dataset.done && S) { lg.innerHTML = S.categories.map((c) => `<div><b>${c.code}</b> ${esc(c.th)}<div class="text-xs text-slate-500">${esc(c.def)}</div>${c.rule ? `<div class="text-xs text-blue-700">กฎ: ${esc(c.rule)}</div>` : ''}</div>`).join(''); lg.dataset.done = '1'; }
+}
+function setField(k, v) {
+  const b = selBox(); if (!b || cur.readonly) return; const rerender = k === 'category';
+  if (k === 'severity') b.severity = +v; else if (k === 'category') b.category = v; else if (k === 'note') b.note = v; else b[k] = !!v;
+  markDirty(); if (rerender) renderForm(); renderBoxList(); draw();
+}
+
+// ----- บันทึก -----
+function markDirty() { cur.dirty = true; scheduleSave(); backup(cur); setSaveChip('warn', 'มีการเปลี่ยนแปลงที่ยังไม่บันทึก'); }
+function scheduleSave() { if (!cur) return; clearTimeout(cur.timer); cur.timer = setTimeout(() => { persist(false).catch(() => {}); }, 1500); }
+function activeSec(c) { return Math.floor(c.activeMs / 1000); }
+function persist(submit) { // ต่อคิวการบันทึกทีละคำขอ
+  const c = cur; if (!c || c.readonly || c.loading) return Promise.resolve(false);
+  clearTimeout(c.timer);
+  c.q = c.q.then(() => doSave(c, submit), () => doSave(c, submit));
+  return c.q;
+}
+async function doSave(c, submit) {
+  if (c.readonly) return false;
+  if (!c.dirty && !submit && !c.failed) return true;
+  const complete = c.boxes.filter(isComplete);
+  const noHazard = c.noHazard && complete.length === 0 && c.boxes.length === 0;
+  const secNow = activeSec(c), delta = Math.max(0, secNow - c.sentSec);
+  c.dirty = false; c.failed = false; setSaveChip('work', 'กำลังบันทึก…');
+  try {
+    const r = await api(submit ? 'expert_submit' : 'expert_save_draft', { image_id: c.image_id, labels: complete.map(toWire), no_hazard: noHazard, time_delta_sec: delta });
+    c.sentSec = secNow;
+    const row = st.images.find((i) => i.image_id === c.image_id);
+    if (row) { row.status = r.status; row.label_count = r.label_count; row.no_hazard = noHazard; }
+    if (cur === c) setStatusChip(r.status);
+    if (submit) { c.readonly = true; clearBackup(); if (cur === c) { $('xl-readonly-banner').classList.remove('hidden-section'); renderAll(); } setSaveChip('ok', 'ส่งแล้ว'); }
+    else {
+      const inc = c.boxes.length - complete.length;
+      if (!c.dirty) clearBackup();
+      setSaveChip(inc ? 'warn' : 'ok', inc ? `บันทึกแล้ว (กรอบที่ยังกรอกไม่ครบ ${inc} กรอบยังไม่ถูกบันทึก)` : 'บันทึกร่างแล้ว ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
+    }
+    return true;
+  } catch (e) {
+    c.dirty = true; c.failed = true;
+    if (e.code === 'LOCKED_SUBMITTED') { c.readonly = true; c.dirty = false; clearBackup(); if (cur === c) { $('xl-readonly-banner').classList.remove('hidden-section'); setStatusChip('submitted'); renderAll(); } setSaveChip('err', 'ภาพนี้ถูกส่งแล้ว'); return false; }
+    if (e.code === 'AUTH') return false;
+    backup(c); setSaveChip('err', 'บันทึกไม่สำเร็จ: ' + e.message + ' (จะลองใหม่)');
+    if (!submit && e.code !== 'BAD_INPUT') { clearTimeout(c.retry); c.retry = setTimeout(() => { if (cur === c) persist(false).catch(() => {}); }, 6000); }
+    if (submit) throw e; return false;
+  }
+}
+async function saveNow() { await persist(false); }
+async function flush() { if (cur && !cur.readonly && !cur.loading && (cur.dirty || cur.failed)) { try { await persist(false); } catch (e) {} } }
+async function submit() {
+  if (!cur || cur.readonly || cur.loading) return;
+  const bad = cur.boxes.map((b, i) => (isComplete(b) ? 0 : i + 1)).filter(Boolean);
+  if (bad.length) { selectBox(cur.boxes[bad[0] - 1].id); await dialog({ title: 'ยังกรอกไม่ครบ', body: `กรอบที่ ${bad.join(', ')} ยังเลือกหมวด/ความรุนแรงไม่ครบ (หมวด "อื่นๆ" ต้องมีหมายเหตุ) กรุณากรอกให้ครบหรือลบกรอบนั้น`, buttons: [{ label: 'ตกลง', cls: 'xl-btn-primary', value: true }] }); return; }
+  if (!cur.boxes.length && !cur.noHazard) { await dialog({ title: 'ยังไม่มีกรอบ', body: 'หากไม่พบจุดเสี่ยงในภาพนี้ ให้กดปุ่ม "ไม่พบจุดเสี่ยงในภาพนี้" ก่อนส่ง', buttons: [{ label: 'ตกลง', cls: 'xl-btn-primary', value: true }] }); return; }
+  const whole = cur.boxes.filter((b) => b.whole).length;
+  const sum = cur.boxes.length ? `ส่งทั้งหมด ${cur.boxes.length} กรอบ${whole ? ` (ทั้งภาพ ${whole})` : ''}` : 'ระบุว่า "ไม่พบจุดเสี่ยง"';
+  const ok = await dialog({ title: 'ยืนยันการส่งภาพนี้', body: `${sum}<br><b class="text-red-600">เมื่อส่งแล้วจะแก้ไขไม่ได้</b> (ต้องให้ผู้ดูแลปลดล็อก)`, buttons: [{ label: 'กลับไปตรวจ', cls: 'xl-btn-ghost', value: false }, { label: 'ยืนยันส่ง', cls: 'xl-btn-green', value: true }] });
+  if (!ok) return;
+  const c = cur;
+  try { const done = await persist(true); if (!done && !c.readonly) return; } catch (e) { if (e.code !== 'AUTH') await dialog({ title: 'ส่งไม่สำเร็จ', body: esc(e.message), buttons: [{ label: 'ตกลง', cls: 'xl-btn-primary', value: true }] }); return; }
+  const nxt = nextUnsubmitted(c.image_id);
+  const go = await dialog({ title: 'ส่งแล้ว', body: nxt ? 'ต้องการทำภาพถัดไปที่ยังไม่ส่งเลยหรือไม่?' : 'คุณส่งครบทุกภาพแล้ว ขอบคุณครับ/ค่ะ', buttons: nxt ? [{ label: 'กลับรายการ', cls: 'xl-btn-ghost', value: 'list' }, { label: 'ภาพถัดไป', cls: 'xl-btn-green', value: 'next' }] : [{ label: 'กลับรายการ', cls: 'xl-btn-primary', value: 'list' }] });
+  if (go === 'next' && nxt) openImage(nxt); else backToList();
+}
+async function backToList() { if (cur) { await flush(); } cur = null; seqOpen++; if (S) showList(); }
+async function step(d) {
+  if (!cur) return; await flush();
+  if (!st.images.length) return;
+  const ix = st.images.findIndex((i) => i.image_id === cur.image_id), n = ix + d;
+  if (n < 0 || n >= st.images.length) return toast(d < 0 ? 'นี่คือภาพแรก' : 'นี่คือภาพสุดท้าย');
+  openImage(st.images[n].image_id);
+}
+
+// ----- เวลาใช้งาน (ซ่อน ไม่แสดงบนจอ) / ออกจากหน้า -----
+let lastAct = Date.now(); function touch() { lastAct = Date.now(); }
+setInterval(() => { if (cur && !cur.loading && !cur.readonly && document.visibilityState === 'visible' && Date.now() - lastAct < 60000) cur.activeMs += 1000; }, 1000);
+window.addEventListener('beforeunload', (e) => { if (cur && !cur.readonly && (cur.dirty || cur.failed)) { backup(cur); e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('resize', () => { clearTimeout(window.__xlR); window.__xlR = setTimeout(() => { if (cur && cur.nat) layout(); }, 150); });
+window.xlOnLeave = (viewId) => { if (cur && !VIEWS.includes(viewId)) { const c = cur; if (!c.readonly && (c.dirty || c.failed)) { c.q = c.q.then(() => doSave(c, false), () => doSave(c, false)); } cur = null; seqOpen++; } };
+document.addEventListener('keydown', (e) => {
+  if (!cur || $('xl-label-view').classList.contains('hidden-section')) return; touch();
+  const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { if (cur.sel) { e.preventDefault(); delBox(cur.sel); } }
+  else if (e.key === 'Escape') { cur.sel = null; renderAll(); }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const c = $('xl-canvas'); c.addEventListener('pointerdown', onDown); c.addEventListener('pointermove', onMove); c.addEventListener('pointerup', onUp); c.addEventListener('pointercancel', onUp);
+  $('xl-canvas-area').addEventListener('wheel', (e) => { if (e.ctrlKey && cur && cur.nat) { e.preventDefault(); zoom(e.deltaY < 0 ? 0.25 : -0.25); } }, { passive: false });
+});
+
+// ---------- ผู้ดูแลระบบ ----------
+const fmtTime = (iso) => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? esc(iso) : d.toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); };
+const fmtSec = (s) => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h} ชม. ${m} นาที` : `${m} นาที`; };
+function downloadText(name, text) {
+  const blob = new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function showAdmin() { showView('xl-admin-view'); adminTab(adm.tab || 'users'); }
+function adminTab(t) {
+  adm.tab = t; document.querySelectorAll('#xl-admin-tabs .xl-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  $('xl-admin-body').innerHTML = '<div class="text-slate-400 py-8 text-center">กำลังโหลด…</div>';
+  ({ users: tabUsers, images: tabImages, progress: tabProgress, export: tabExport })[t]().catch((e) => { if (e.code !== 'AUTH') $('xl-admin-body').innerHTML = `<div class="text-red-600 p-4">${esc(e.message)}</div>`; });
+}
+
+// --- ผู้ใช้ ---
+async function tabUsers() {
+  const r = await api('expert_admin_users'); adm.users = r.users;
+  const rows = r.users.map((u) => `<tr>
+    <td class="font-bold">${esc(u.label)}<div class="text-xs text-slate-400">${u.slot}</div></td>
+    <td>${u.configured ? esc(u.username) : '<span class="text-slate-400">ยังไม่ได้ตั้งค่า</span>'}</td>
+    <td>${!u.configured ? '—' : (u.active ? '<span class="xl-chip xl-st-submitted">ใช้งานได้</span>' : '<span class="xl-chip xl-st-not_started">ปิดอยู่</span>')}${u.must_change ? '<div class="text-xs text-amber-600">ต้องเปลี่ยนรหัสเมื่อเข้าครั้งแรก</div>' : ''}</td>
+    <td>${u.submitted} / ${u.total}<div class="text-xs text-slate-400">ร่าง ${u.draft}</div></td>
+    <td class="text-xs">${fmtTime(u.last_login)}</td>
+    <td class="text-right whitespace-nowrap"><button class="xl-btn xl-btn-ghost text-sm" onclick="xl.editUser('${u.slot}')">${u.configured ? 'แก้ไข / ตั้งรหัสใหม่' : 'ตั้งค่าผู้ใช้'}</button>
+      ${u.configured ? `<button class="xl-btn ${u.active ? 'xl-btn-danger' : 'xl-btn-ghost'} text-sm" onclick="xl.toggleUser('${u.slot}', ${!u.active})">${u.active ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}</button>` : ''}</td></tr>`).join('');
+  $('xl-admin-body').innerHTML = `<div class="xl-card p-4 mb-4"><p class="text-sm text-slate-600">กำหนด <b>username</b> และ <b>รหัสผ่าน</b> ของผู้เชี่ยวชาญแต่ละท่านที่นี่ แล้วแจ้งให้ท่านนั้นโดยตรง ข้อมูลวิจัยจะเก็บเป็นรหัสช่อง (EXP1–EXP3) เท่านั้น ไม่มีชื่อผู้ใช้ในไฟล์ส่งออก · ผู้เชี่ยวชาญ 3 ทำหน้าที่ผู้ตัดสิน</p></div>
+    <div class="xl-card overflow-auto"><table class="xl-table w-full"><thead><tr><th>ช่อง</th><th>username</th><th>สถานะ</th><th>ส่งแล้ว</th><th>เข้าล่าสุด</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+const PW_ALPHA = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function genPw() { const a = crypto.getRandomValues(new Uint8Array(10)); return Array.from(a, (b) => PW_ALPHA[b % PW_ALPHA.length]).join(''); }
+function editUser(slot) {
+  const u = adm.users.find((x) => x.slot === slot); if (!u) return;
+  modal(`<h3 class="text-xl font-bold mb-1">${u.configured ? 'แก้ไข' : 'ตั้งค่า'} ${esc(u.label)}</h3><p class="text-xs text-slate-500 mb-3">ผู้ใช้ที่ตั้งรหัสใหม่จะถูกออกจากระบบทุกอุปกรณ์ทันที</p>
+    <form id="xl-uform" autocomplete="off" onsubmit="event.preventDefault(); xl.saveUser('${slot}');">
+    <label class="xl-label">username (a–z, 0–9, . _ - ยาว 3–30)</label><input id="xl-u-name" data-autofocus class="xl-input mb-2" value="${esc(u.username)}" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <label class="xl-label">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+    <div class="flex gap-2 mb-2"><input id="xl-u-pw" type="password" class="xl-input" autocomplete="new-password"><button type="button" class="xl-btn xl-btn-ghost" onclick="xl.genPassword()" title="สุ่มรหัสผ่าน"><i class="fa-solid fa-dice"></i></button><button type="button" class="xl-btn xl-btn-ghost" onclick="xl.togglePw()" title="แสดง/ซ่อน"><i class="fa-solid fa-eye"></i></button></div>
+    <input id="xl-u-pw2" type="password" class="xl-input mb-2" placeholder="ยืนยันรหัสผ่าน" autocomplete="new-password">
+    <label class="flex items-center gap-2 text-sm mb-2"><input id="xl-u-must" type="checkbox" checked> ให้ผู้ใช้ต้องเปลี่ยนรหัสผ่านเมื่อเข้าครั้งแรก</label>
+    ${u.configured && u.has_data ? '<label class="flex items-start gap-2 text-sm mb-2 bg-amber-50 border border-amber-200 rounded-lg p-2"><input id="xl-u-same" type="checkbox" class="mt-1"> ช่องนี้มีข้อมูล label แล้ว — ติ๊กเฉพาะเมื่อ <b>เปลี่ยน username ของคนเดิม</b> (ถ้าเป็นคนใหม่ ให้ปิดช่องนี้และใช้ช่องอื่น)</label>' : ''}
+    <label class="xl-label mt-3">ยืนยันตัวตนผู้ดูแล: รหัสผ่านของคุณ</label><input id="xl-u-admin" type="password" class="xl-input mb-2" autocomplete="off">
+    <p id="xl-u-err" class="text-red-500 text-sm mb-2 hidden-section"></p>
+    <div class="flex justify-end gap-2 mt-3"><button type="button" class="xl-btn xl-btn-ghost" onclick="xl.closeModal()">ยกเลิก</button><button id="xl-u-save" type="submit" class="xl-btn xl-btn-primary">บันทึก</button></div></form>`);
+}
+function genPassword() { const p = genPw(); $('xl-u-pw').value = p; $('xl-u-pw2').value = p; $('xl-u-pw').type = 'text'; toast('สุ่มรหัสผ่านแล้ว — คัดลอกส่งให้ผู้ใช้ก่อนกดบันทึก', 4000); }
+function togglePw() { const e = $('xl-u-pw'); e.type = e.type === 'password' ? 'text' : 'password'; }
+async function saveUser(slot) {
+  const name = $('xl-u-name').value.trim().toLowerCase(), pw = $('xl-u-pw').value, pw2 = $('xl-u-pw2').value, ap = $('xl-u-admin').value, err = (m) => setErr('xl-u-err', m);
+  if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(name)) return err('username ต้องยาว 3–30 ตัว ใช้ a–z 0–9 . _ - และขึ้นต้นด้วยตัวอักษรหรือตัวเลข');
+  if (pw.length < 4) return err('รหัสผ่านต้องยาวอย่างน้อย 4 ตัวอักษร'); if (pw !== pw2) return err('รหัสผ่านทั้งสองช่องไม่ตรงกัน'); if (!ap) return err('กรอกรหัสผ่านของคุณเพื่อยืนยัน');
+  const same = $('xl-u-same'), btn = $('xl-u-save'); btn.disabled = true; err('');
+  try {
+    const r = await api('expert_admin_set_user', { slot, username: name, password: pw, must_change: $('xl-u-must').checked, same_person: same ? same.checked : false, admin_password: ap });
+    closeModal(); toast(r.weak ? 'บันทึกแล้ว (รหัสผ่านค่อนข้างเดาง่าย)' : 'บันทึกแล้ว', 3500); tabUsers();
+  } catch (e) { if (e.code !== 'AUTH') err(e.message); } finally { if ($('xl-u-save')) $('xl-u-save').disabled = false; }
+}
+async function toggleUser(slot, active) {
+  if (active) {
+    modal(`<h3 class="text-xl font-bold mb-3">เปิดใช้งาน ${slot} อีกครั้ง</h3><form onsubmit="event.preventDefault(); xl.confirmToggle('${slot}');"><label class="xl-label">รหัสผ่านของคุณ (ผู้ดูแล)</label><input id="xl-t-admin" data-autofocus type="password" class="xl-input mb-2" autocomplete="off"><p id="xl-t-err" class="text-red-500 text-sm mb-2 hidden-section"></p><div class="flex justify-end gap-2"><button type="button" class="xl-btn xl-btn-ghost" onclick="xl.closeModal()">ยกเลิก</button><button class="xl-btn xl-btn-primary" type="submit">เปิดใช้งาน</button></div></form>`);
+    return;
+  }
+  const ok = await dialog({ title: 'ปิดใช้งานผู้ใช้นี้?', body: `ผู้ใช้ช่อง ${esc(slot)} จะเข้าสู่ระบบไม่ได้ และถูกออกจากระบบทันที (ข้อมูลที่ทำไว้ไม่หาย)`, buttons: [{ label: 'ยกเลิก', cls: 'xl-btn-ghost', value: false }, { label: 'ปิดใช้งาน', cls: 'xl-btn-danger', value: true }] });
+  if (!ok) return;
+  try { await api('expert_admin_set_user_active', { slot, active: false }); toast('ปิดใช้งานแล้ว'); tabUsers(); } catch (e) { if (e.code !== 'AUTH') toast(e.message, 4000); }
+}
+async function confirmToggle(slot) {
+  try { await api('expert_admin_set_user_active', { slot, active: true, admin_password: $('xl-t-admin').value }); closeModal(); toast('เปิดใช้งานแล้ว'); tabUsers(); } catch (e) { if (e.code !== 'AUTH') setErr('xl-t-err', e.message); }
+}
+
+// --- ภาพ ---
+function jpegInfo(buf) { // อ่านขนาด + ตรวจ EXIF ฝั่งเครื่อง (เซิร์ฟเวอร์ตรวจซ้ำอีกครั้ง)
+  const v = new DataView(buf), n = buf.byteLength; if (n < 4 || v.getUint8(0) !== 0xFF || v.getUint8(1) !== 0xD8) return null;
+  let i = 2, w = 0, h = 0, exif = false;
+  while (i + 3 < n) {
+    if (v.getUint8(i) !== 0xFF) { i++; continue; } const m = v.getUint8(i + 1);
+    if (m === 0xFF) { i++; continue; } if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; } if (m === 0xD9 || m === 0xDA) break;
+    const len = v.getUint16(i + 2); if (len < 2) return null;
+    if (m === 0xE1 && v.getUint32(i + 4) === 0x45786966) exif = true;
+    if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC && !w) { h = v.getUint16(i + 5); w = v.getUint16(i + 7); }
+    i += 2 + len;
+  }
+  return w ? { w, h, exif } : null;
+}
+async function sha256Hex(buf) { const d = await crypto.subtle.digest('SHA-256', buf); return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join(''); }
+function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+let up = { files: [], running: false, abort: false };
+
+async function tabImages() {
+  const r = await api('expert_admin_list_images'); adm.images = r.images;
+  const act = r.images.filter((i) => i.active).length;
+  const rows = r.images.map((i) => `<tr><td>${esc(i.image_id)}</td><td>${esc(i.view_group) || '<span class="text-slate-300">—</span>'}</td><td>${esc(i.lens) || '—'}</td><td>${esc(i.room_type) || '—'}</td><td class="text-xs">${i.width_px}×${i.height_px}</td><td>${i.active ? '<span class="xl-chip xl-st-submitted">แสดง</span>' : '<span class="xl-chip xl-st-not_started">ซ่อน</span>'}</td>
+    <td class="text-right whitespace-nowrap"><a class="text-primary underline text-xs mr-2" target="_blank" rel="noopener" href="${esc(i.image_url)}">ดูภาพ</a><button class="xl-btn xl-btn-ghost text-xs" onclick="xl.setImgActive('${esc(i.image_id)}', ${!i.active})">${i.active ? 'ซ่อน' : 'แสดง'}</button></td></tr>`).join('');
+  $('xl-admin-body').innerHTML = `
+  <div class="xl-card p-4 mb-4"><h3 class="font-bold text-slate-700 mb-1">1) นำเข้าภาพ</h3>
+    <div class="text-sm text-slate-600 mb-3">เลือกไฟล์จากโฟลเดอร์ <code>runs/&lt;run_id&gt;/images/</code> ของแอป AI <b>ตามเดิม ไม่ต้องย่อภาพซ้ำ</b> (JPEG ด้านยาว 1500–2048 px ไม่มี EXIF/GPS เบลอใบหน้า/ป้ายทะเบียนแล้ว ชื่อไฟล์ เช่น <code>H03_P02.jpg</code>) · ห้ามอัปโหลดภาพต้นฉบับจากเครื่อง · ระบบตรวจ sha256 ว่าไฟล์ไม่เสียหายระหว่างส่ง และไม่รับไฟล์ซ้ำ</div>
+    <div class="flex flex-wrap items-center gap-3 mb-3"><input id="xl-files" type="file" accept="image/jpeg" multiple onchange="xl.pickFiles(this.files)"><label class="text-sm flex items-center gap-2"><input id="xl-nonstd" type="checkbox"> อนุญาตขนาดนอกช่วงมาตรฐาน</label>
+      <button id="xl-up-go" class="xl-btn xl-btn-primary" onclick="xl.startUpload()" disabled>เริ่มอัปโหลด</button><button id="xl-up-stop" class="xl-btn xl-btn-danger hidden-section" onclick="xl.stopUpload()">หยุด</button></div>
+    <div id="xl-up-table"></div></div>
+  <div class="xl-card p-4 mb-4"><h3 class="font-bold text-slate-700 mb-1">2) กลุ่มมุมมอง (view_group) · เลนส์ · ประเภทห้อง</h3>
+    <div class="text-sm text-slate-600 mb-2">วางข้อมูลเป็น CSV หัวคอลัมน์ <code>image_id,view_group,lens,room_type</code> (lens = 1x หรือ 0.5x) · <code>view_group</code> ใช้สลับลำดับไม่ให้ภาพมุมเดียวกันอยู่ติดกัน และ <b>ไม่ถูกส่งให้ผู้เชี่ยวชาญ</b></div>
+    <textarea id="xl-meta" rows="5" class="xl-input font-mono text-xs mb-2" placeholder="image_id,view_group,lens,room_type&#10;H03_P02,H03_G01,1x,ห้องน้ำ"></textarea>
+    <div class="flex gap-2"><button class="xl-btn xl-btn-primary" onclick="xl.saveMeta()">บันทึกข้อมูลกลุ่ม</button><button class="xl-btn xl-btn-ghost" onclick="xl.metaTemplate()">ดาวน์โหลดแม่แบบ (ข้อมูลปัจจุบัน)</button></div><p id="xl-meta-msg" class="text-sm mt-2"></p></div>
+  <div class="xl-card p-4"><h3 class="font-bold text-slate-700 mb-2">3) รายการภาพในระบบ (${r.images.length} ภาพ · แสดง ${act})</h3><p class="text-xs text-slate-500 mb-2">ไม่มีคำสั่งลบภาพ — ซ่อนได้เท่านั้น (ภาพที่ซ่อนจะหายจากรายการของผู้เชี่ยวชาญ แต่ข้อมูลเดิมยังอยู่)</p>
+    <div class="overflow-auto" style="max-height:50vh"><table class="xl-table w-full"><thead><tr><th>image_id</th><th>view_group</th><th>lens</th><th>room</th><th>ขนาด</th><th>สถานะ</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="text-slate-400 text-center py-4">ยังไม่มีภาพ</td></tr>'}</tbody></table></div></div>`;
+  up.files = []; renderUp();
+}
+async function pickFiles(fl) {
+  const have = new Set(adm.images.map((i) => i.image_id)); const out = []; const seen = new Set();
+  for (const f of Array.from(fl)) {
+    const m = /^(H\d{2}_P\d{2,3})\.jpe?g$/i.exec(f.name); const o = { file: f, id: m ? m[1].toUpperCase() : '', st: 'wait', msg: '' };
+    if (!m) { o.st = 'skip'; o.msg = 'ชื่อไฟล์ต้องเป็นรูปแบบ H03_P02.jpg'; }
+    else if (have.has(o.id) || seen.has(o.id)) { o.st = 'skip'; o.msg = 'รหัสภาพซ้ำ/มีอยู่แล้ว'; }
+    else { try { const buf = await f.arrayBuffer(); const info = jpegInfo(buf); o.buf = buf; if (!info) { o.st = 'skip'; o.msg = 'ไม่ใช่ JPEG ที่อ่านได้'; } else { o.w = info.w; o.h = info.h; if (info.exif) { o.st = 'skip'; o.msg = 'มี EXIF/GPS — ใช้ไฟล์ที่ประมวลผลแล้ว'; } else { const le = Math.max(info.w, info.h); if (le > 2048 || le < 1500) o.warn = 'ด้านยาว ' + le + ' px นอกช่วง 1500–2048'; } } } catch (e) { o.st = 'skip'; o.msg = 'อ่านไฟล์ไม่สำเร็จ'; } }
+    if (o.id) seen.add(o.id); out.push(o);
+  }
+  up.files = out; renderUp();
+}
+function renderUp() {
+  const t = $('xl-up-table'); if (!t) return; const go = $('xl-up-go');
+  if (!up.files.length) { t.innerHTML = ''; go.disabled = true; return; }
+  const lab = { wait: 'รอ', skip: 'ข้าม', run: 'กำลังอัปโหลด…', ok: 'สำเร็จ', err: 'ผิดพลาด' }, cls = { wait: 'xl-st-not_started', skip: 'xl-st-draft', run: 'xl-st-draft', ok: 'xl-st-submitted', err: 'bg-red-100 text-red-700' };
+  const ok = up.files.filter((f) => f.st === 'ok').length, todo = up.files.filter((f) => f.st === 'wait').length;
+  t.innerHTML = `<div class="text-sm mb-1">เลือก ${up.files.length} ไฟล์ · พร้อมอัปโหลด ${todo} · สำเร็จ ${ok}</div><div class="overflow-auto border rounded-lg" style="max-height:40vh"><table class="xl-table w-full"><tbody>${up.files.map((f) => `<tr><td>${esc(f.file.name)}</td><td>${f.w ? f.w + '×' + f.h : ''}</td><td><span class="xl-chip ${cls[f.st]}">${lab[f.st]}</span></td><td class="text-xs ${f.st === 'err' ? 'text-red-600' : 'text-slate-500'}">${esc(f.msg || f.warn || '')}</td></tr>`).join('')}</tbody></table></div>`;
+  go.disabled = up.running || !todo;
+}
+async function startUpload() {
+  if (up.running) return; up.running = true; up.abort = false; $('xl-up-stop').classList.remove('hidden-section'); const nonstd = $('xl-nonstd').checked;
+  for (const f of up.files) {
+    if (up.abort) break; if (f.st !== 'wait') continue;
+    if (f.warn && !nonstd) { f.st = 'skip'; f.msg = f.warn + ' (ติ๊ก "อนุญาตขนาดนอกช่วง" หากตั้งใจ)'; renderUp(); continue; }
+    f.st = 'run'; renderUp();
+    try {
+      const sha = await sha256Hex(f.buf);
+      await api('expert_admin_add_image', { image_id: f.id, image_base64: b64(f.buf), mime_type: 'image/jpeg', sha256: sha, allow_nonstandard: nonstd });
+      f.st = 'ok'; f.msg = ''; f.buf = null;
+    } catch (e) { if (e.code === 'AUTH') { up.running = false; return; } f.st = 'err'; f.msg = e.message; }
+    renderUp();
+  }
+  up.running = false; $('xl-up-stop') && $('xl-up-stop').classList.add('hidden-section'); renderUp(); toast('อัปโหลดเสร็จสิ้น'); 
+}
+function stopUpload() { up.abort = true; }
+async function setImgActive(id, active) { try { await api('expert_admin_set_active', { image_id: id, active }); tabImages(); } catch (e) { if (e.code !== 'AUTH') toast(e.message, 4000); } }
+function csvSplit(line) { const out = []; let f = '', q = false; for (let i = 0; i < line.length; i++) { const c = line[i]; if (q) { if (c === '"') { if (line[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; } else if (c === '"') q = true; else if (c === ',' || c === '\t') { out.push(f); f = ''; } else f += c; } out.push(f); return out.map((s) => s.trim()); }
+async function saveMeta() {
+  const lines = $('xl-meta').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean), msg = $('xl-meta-msg');
+  if (lines.length < 2) { msg.className = 'text-sm mt-2 text-red-600'; msg.textContent = 'ไม่มีข้อมูล (ต้องมีหัวคอลัมน์ + อย่างน้อย 1 แถว)'; return; }
+  const head = csvSplit(lines[0]).map((s) => s.toLowerCase()), ix = (k) => head.indexOf(k);
+  if (ix('image_id') < 0) { msg.className = 'text-sm mt-2 text-red-600'; msg.textContent = 'ต้องมีคอลัมน์ image_id'; return; }
+  const rows = lines.slice(1).map((l) => { const c = csvSplit(l); const o = { image_id: c[ix('image_id')] }; ['view_group', 'lens', 'room_type'].forEach((k) => { if (ix(k) >= 0) o[k] = c[ix(k)] || ''; }); return o; });
+  if (rows.length > 600) { msg.className = 'text-sm mt-2 text-red-600'; msg.textContent = 'เกิน 600 แถวต่อครั้ง'; return; }
+  try { const r = await api('expert_admin_bulk_meta', { rows }); msg.className = 'text-sm mt-2 ' + (r.not_found.length ? 'text-amber-600' : 'text-emerald-600'); msg.textContent = `อัปเดต ${r.updated} ภาพ` + (r.not_found.length ? ` · ไม่พบ: ${r.not_found.join(', ')}` : ''); const rr = await api('expert_admin_list_images'); adm.images = rr.images; }
+  catch (e) { if (e.code !== 'AUTH') { msg.className = 'text-sm mt-2 text-red-600'; msg.textContent = e.message; } }
+}
+function metaTemplate() {
+  const q = (s) => (/[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
+  downloadText('image_meta_template.csv', 'image_id,view_group,lens,room_type\r\n' + adm.images.map((i) => [i.image_id, i.view_group, i.lens, i.room_type].map((s) => q(String(s || ''))).join(',')).join('\r\n') + '\r\n');
+}
+
+// --- ความคืบหน้า ---
+async function tabProgress() {
+  const r = await api('expert_admin_progress'); adm.progress = r; renderProgress();
+}
+function renderProgress() {
+  const r = adm.progress, flt = adm.pf || 'all';
+  const cards = r.experts.map((e) => `<div class="xl-card p-3"><div class="font-bold text-slate-700">${esc(e.label)}</div><div class="text-xs text-slate-400 mb-2">${e.expert_id}${e.configured ? '' : ' · ยังไม่ได้ตั้งผู้ใช้'}</div>
+    <div class="h-2.5 bg-slate-200 rounded-full overflow-hidden flex mb-1"><div class="bg-secondary" style="width:${r.total_images ? e.submitted * 100 / r.total_images : 0}%"></div><div class="bg-warning" style="width:${r.total_images ? e.draft * 100 / r.total_images : 0}%"></div></div>
+    <div class="text-sm">ส่งแล้ว <b>${e.submitted}</b> / ${e.total} · ร่าง ${e.draft} · ยังไม่ทำ ${e.not_started}</div><div class="text-xs text-slate-500">กรอบทั้งหมด ${e.label_count} · เวลา ${fmtSec(e.time_spent_sec)}</div></div>`).join('');
+  const ex = r.experts.map((e) => e.expert_id);
+  const cell = (c, id, e) => { const t = c.status === 'submitted' ? 'xl-st-submitted' : (c.status === 'draft' ? 'xl-st-draft' : 'xl-st-not_started'); const txt = c.status === 'not_started' ? '—' : (c.no_hazard ? 'ไม่พบ' : c.label_count + ' กรอบ'); return `<td><span class="xl-chip ${t}" ${c.status === 'submitted' ? `style="cursor:pointer" title="คลิกเพื่อปลดล็อก" onclick="xl.unlock('${e}','${esc(id)}')"` : ''}>${txt}</span></td>`; };
+  const rowsAll = r.matrix.filter((m) => { const n = ex.filter((e) => m.by_expert[e].status === 'submitted').length; return flt === 'all' || (flt === 'incomplete' && n < ex.length) || (flt === 'complete' && n === ex.length); });
+  $('xl-admin-body').innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">${cards}</div>
+    <div class="flex flex-wrap items-center gap-2 mb-2"><button class="xl-btn xl-btn-ghost" onclick="xl.adminTab('progress')"><i class="fa-solid fa-rotate"></i> รีเฟรช</button>
+      <select class="xl-input" style="width:auto" onchange="xl.progressFilter(this.value)"><option value="all" ${flt === 'all' ? 'selected' : ''}>ทุกภาพ</option><option value="incomplete" ${flt === 'incomplete' ? 'selected' : ''}>ยังส่งไม่ครบทุกคน</option><option value="complete" ${flt === 'complete' ? 'selected' : ''}>ส่งครบทุกคนแล้ว</option></select>
+      <span class="text-sm text-slate-500">${rowsAll.length} / ${r.total_images} ภาพ · แสดงเฉพาะสถานะและจำนวนกรอบ (ไม่แสดงเนื้อหากรอบ)</span></div>
+    <div class="xl-card overflow-auto" style="max-height:60vh"><table class="xl-table w-full"><thead><tr><th>image_id</th><th>view_group</th>${r.experts.map((e) => `<th>${e.expert_id}</th>`).join('')}</tr></thead><tbody>${rowsAll.map((m) => `<tr><td>${esc(m.image_id)}</td><td class="text-xs text-slate-500">${esc(m.view_group) || '—'}</td>${ex.map((e) => cell(m.by_expert[e], m.image_id, e)).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function progressFilter(v) { adm.pf = v; renderProgress(); }
+function unlock(expert, imageId) {
+  modal(`<h3 class="text-xl font-bold mb-2">ปลดล็อกภาพที่ส่งแล้ว</h3><p class="text-sm text-slate-600 mb-3">${esc(expert)} · ${esc(imageId)} — ภาพจะกลับเป็นสถานะ "ร่าง" ให้ผู้เชี่ยวชาญแก้ไขได้ และบันทึกเหตุผลในประวัติการทำงาน</p>
+    <form onsubmit="event.preventDefault(); xl.doUnlock('${esc(expert)}','${esc(imageId)}');"><label class="xl-label">เหตุผล (อย่างน้อย 3 ตัวอักษร)</label><textarea id="xl-un-reason" data-autofocus class="xl-input mb-2" rows="2"></textarea><p id="xl-un-err" class="text-red-500 text-sm mb-2 hidden-section"></p>
+    <div class="flex justify-end gap-2"><button type="button" class="xl-btn xl-btn-ghost" onclick="xl.closeModal()">ยกเลิก</button><button class="xl-btn xl-btn-danger" type="submit">ปลดล็อก</button></div></form>`);
+}
+async function doUnlock(expert, imageId) {
+  const reason = $('xl-un-reason').value.trim(); if (reason.length < 3) return setErr('xl-un-err', 'ระบุเหตุผลอย่างน้อย 3 ตัวอักษร');
+  try { await api('expert_admin_unlock', { target_expert_id: expert, image_id: imageId, reason }); closeModal(); toast('ปลดล็อกแล้ว'); tabProgress(); } catch (e) { if (e.code !== 'AUTH') setErr('xl-un-err', e.message); }
+}
+
+// --- ส่งออก ---
+async function tabExport() {
+  $('xl-admin-body').innerHTML = `<div class="xl-card p-4"><p class="text-sm text-slate-600 mb-3">ไฟล์ CSV เข้ารหัส UTF-8 (มี BOM เปิดใน Excel ได้) · <code>ExpertLabels.csv</code> เรียงคอลัมน์ตรงกับ <code>ai_labels.csv</code> ของแอป AI (+ whole_image, updated_at, category_label_th) · <code>expert_id</code> เป็นรหัสช่อง EXP1–EXP3 ไม่มี username</p>
+    <div class="flex flex-wrap gap-2"><button class="xl-btn xl-btn-primary" onclick="xl.exportCsv('all')"><i class="fa-solid fa-download"></i> ดาวน์โหลดทั้ง 4 ไฟล์</button>
+    ${['ExpertLabels.csv', 'ExpertImageStatus.csv', 'LabelImages.csv', 'ExpertAuditLog.csv'].map((n) => `<button class="xl-btn xl-btn-ghost" onclick="xl.exportCsv('${n}')">${n}</button>`).join('')}</div><p id="xl-exp-msg" class="text-sm mt-3 text-slate-500"></p></div>`;
+}
+async function exportCsv(which) {
+  const msg = $('xl-exp-msg'); msg.textContent = 'กำลังเตรียมไฟล์…';
+  try { const r = await api('expert_admin_export'); const names = which === 'all' ? Object.keys(r.files) : [which]; names.forEach((n, i) => setTimeout(() => downloadText(n, r.files[n]), i * 400)); msg.textContent = 'สร้างไฟล์เมื่อ ' + fmtTime(r.generated_at) + ' · หากเบราว์เซอร์ถามให้อนุญาตการดาวน์โหลดหลายไฟล์'; }
+  catch (e) { if (e.code !== 'AUTH') msg.textContent = e.message; }
+}
+
+// ---------- expose ----------
+window.xl = { enter: open_, login, logout, showChange, cancelChange, changePassword, open: openImage, openNext, setFilter, backToList, step, setMode, zoom, zoomReset, select: selectBox, del: delBox, addWhole, noHazard: setNoHazard, f: setField, saveNow, submit,
+  adminTab, editUser, genPassword, togglePw, saveUser, toggleUser, confirmToggle, pickFiles, startUpload, stopUpload, setImgActive, saveMeta, metaTemplate, progressFilter, unlock, doUnlock, exportCsv, closeModal };
+})();
+
     </script>
 </body>
 </html>

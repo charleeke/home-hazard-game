@@ -77,6 +77,8 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  var expertRes = routeExpertPost_(e);   // Expert Labeling router (added)
+  if (expertRes) return expertRes;
   try {
     var payload = JSON.parse(e.postData.contents);
 
