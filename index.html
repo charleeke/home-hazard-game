@@ -170,6 +170,7 @@
             </div>
             <input type="password" id="teacherPassword" placeholder="รหัสผ่าน" class="w-full text-center text-2xl tracking-widest p-4 border border-slate-300 rounded-xl mb-4 focus:ring-2 focus:ring-primary focus:outline-none">
             <p id="loginError" class="text-red-500 text-sm text-center mb-4 hidden-section">รหัสผ่านไม่ถูกต้อง</p>
+            <div class="pt-hint mb-4" data-hint-key="pt_hint_teacher" data-hint-label="คำใบ้รหัสผ่านอาจารย์"></div>
             <button onclick="verifyLogin()" class="w-full bg-primary hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-colors">เข้าสู่ระบบ</button>
             <button onclick="showView('home-view')" class="w-full mt-3 text-slate-500 hover:text-slate-700 py-2">กลับหน้าหลัก</button>
         </div>
@@ -332,6 +333,7 @@
                 <label class="xl-label" for="xl-password">รหัสผ่าน</label>
                 <input id="xl-password" class="xl-input mb-3" type="password" autocomplete="off">
                 <p id="xl-login-error" class="text-red-500 text-sm text-center mb-3 hidden-section"></p>
+                <div class="pt-hint mb-3" data-hint-key="pt_hint_expert" data-hint-label="คำใบ้ชื่อผู้ใช้/รหัสผ่านผู้เชี่ยวชาญ"></div>
                 <button id="xl-login-btn" type="submit" class="xl-btn xl-btn-primary w-full py-3">เข้าสู่ระบบ</button>
             </form>
             <button onclick="showView('home-view')" class="w-full mt-3 text-slate-500 hover:text-slate-700 py-2">กลับหน้าหลัก</button>
@@ -502,6 +504,36 @@
             document.getElementById(viewId).classList.remove('hidden-section');
             document.getElementById('logoutBtn').classList.toggle('hidden-section', viewId !== 'teacher-view');
         }
+
+        // --- Per-device password hints (stored only in THIS browser's localStorage; never in the repo or on the server) ---
+        function initPtHints() {
+            document.querySelectorAll('.pt-hint').forEach(box => {
+                const key = box.dataset.hintKey, label = box.dataset.hintLabel || 'คำใบ้';
+                const get = () => { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } };
+                const set = v => { try { if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); return true; } catch (e) { return false; } };
+                box.innerHTML = '';
+                const wrap = document.createElement('div');
+                wrap.className = 'text-center text-sm';
+                const show = document.createElement('div');
+                const btn = document.createElement('button');
+                btn.type = 'button'; btn.className = 'text-primary hover:underline';
+                const render = () => {
+                    const h = get();
+                    show.className = h ? 'bg-slate-50 border border-slate-200 rounded-xl p-2 mb-1 text-slate-700' : 'hidden-section';
+                    show.textContent = h ? ('💡 ' + h) : '';
+                    btn.textContent = h ? 'แก้ไขคำใบ้' : 'ตั้งคำใบ้ (จำเฉพาะเครื่องนี้)';
+                };
+                btn.onclick = () => {
+                    const v = prompt(label + ' — ใส่คำใบ้ที่ช่วยให้คุณนึกออก (อย่าพิมพ์รหัสผ่านเต็ม) เก็บไว้เฉพาะเครื่องนี้\nเว้นว่างเพื่อลบคำใบ้', get());
+                    if (v === null) return;
+                    if (!set(v.trim().slice(0, 80))) alert('บันทึกคำใบ้ไม่ได้ (เบราว์เซอร์ปิดการเก็บข้อมูล)');
+                    render();
+                };
+                wrap.append(show, btn); box.appendChild(wrap); render();
+            });
+        }
+        document.addEventListener('DOMContentLoaded', initPtHints);
+        if (document.readyState !== 'loading') initPtHints();
 
         // PIN is checked on the server (Apps Script, Script Properties); it is kept only in memory while logged in
         let editorPin = "";
